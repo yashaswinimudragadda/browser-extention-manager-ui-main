@@ -1,0 +1,89 @@
+// 1. Your Full Dataset
+let extensionsData = [
+  { id: 1, name: "DevLens", status: "active", desc: "Quickly inspect page layouts and visualize element boundaries.", color: "#f0fdf4", icon: "🔍" },
+  { id: 2, name: "StyleSpy", status: "active", desc: "Instantly analyze and copy CSS from any webpage element.", color: "#eff6ff", icon: "[]" },
+  { id: 3, name: "SpeedBoost", status: "inactive", desc: "Optimizes browser resource usage to accelerate page loading.", color: "#fff1f2", icon: "⚡" },
+  { id: 4, name: "JSONWizard", status: "active", desc: "Formats, validates, and prettifies JSON responses in-browser.", color: "#fdf2f8", icon: "📦" },
+  { id: 5, name: "TabMaster Pro", status: "active", desc: "Organizes browser tabs into groups and sessions.", color: "#f5f3ff", icon: "🗒️" },
+  { id: 6, name: "ViewportBuddy", status: "inactive", desc: "Simulates various screen resolutions directly within the browser.", color: "#eff6ff", icon: "📱" },
+  { id: 7, name: "Markup Notes", status: "active", desc: "Enables annotation and notes directly onto webpages.", color: "#ecfeff", icon: "📝" },
+  { id: 8, name: "GridGuides", status: "inactive", desc: "Overlay customizable grids and alignment guides on any webpage.", color: "#f5f3ff", icon: "🌐" },
+  { id: 9, name: "Palette Picker", status: "active", desc: "Instantly extracts color palettes from any webpage.", color: "#f0fdfa", icon: "🎨" },
+  { id: 10, name: "LinkChecker", status: "active", desc: "Scans and highlights broken links on any page.", color: "#fff7ed", icon: "🔗" },
+  { id: 11, name: "DOM Snapshot", status: "inactive", desc: "Capture and export DOM structures quickly.", color: "#e0f2fe", icon: "📸" },
+  { id: 12, name: "ConsolePlus", status: "active", desc: "Enhanced developer console with advanced filtering and logging.", color: "#f0fdf4", icon: "💻" }
+];
+
+// 2. Variables to track current state
+let currentFilter = 'all';
+const container = document.querySelector('.cards-grid');
+const navLinks = document.querySelectorAll('.menu a');
+
+// 3. The Core Render Function
+function render() {
+  container.innerHTML = ""; // Clear current view
+
+  // Filter the array based on status
+  const filteredData = extensionsData.filter(item => {
+    if (currentFilter === 'all') return true;
+    return item.status === currentFilter;
+  });
+
+  // Create HTML for each card
+  filteredData.forEach(ext => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="icon-box" style="background: ${ext.color}">${ext.icon}</div>
+        <div class="text">
+          <h3>${ext.name}</h3>
+          <p>${ext.desc}</p>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="remove-btn" onclick="deleteItem(${ext.id})">Remove</button>
+        <label class="switch">
+          <input type="checkbox" ${ext.status === 'active' ? 'checked' : ''} onchange="toggleActive(${ext.id})">
+          <span class="slider"></span>
+        </label>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// 4. Action: Toggle Active/Inactive
+window.toggleActive = (id) => {
+  const item = extensionsData.find(ext => ext.id === id);
+  if (item) {
+    item.status = item.status === 'active' ? 'inactive' : 'active';
+    // If we are currently viewing "Active" or "Inactive" lists, 
+    // we should re-render to make the card disappear/appear correctly.
+    if (currentFilter !== 'all') render();
+  }
+};
+
+// 5. Action: Delete Item
+window.deleteItem = (id) => {
+  extensionsData = extensionsData.filter(ext => ext.id !== id);
+  render();
+};
+
+// 6. Navigation: Filter Clicks
+navLinks.forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    
+    // Update CSS Classes for the red pill look
+    navLinks.forEach(l => l.classList.remove('active-filter'));
+    link.classList.add('active-filter');
+
+    // Update state and refresh list
+    currentFilter = link.textContent.toLowerCase();
+    render();
+  });
+});
+
+// Initial Load
+render();
